@@ -1,0 +1,257 @@
+@model IEnumerable<GroceryInsuranceAPI.DTOs.ProductDTO>
+@{
+    ViewData["Title"] = "Products";
+    var categories = ViewBag.Categories as SelectList;
+}
+<style>
+.tabs {
+  display: flex;
+  border-bottom: 2px solid #e0e7ff;
+  margin-bottom: 2rem;
+  gap: 0.5rem;
+}
+.tab-btn {
+  background: none;
+  border: none;
+  outline: none;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #764ba2;
+  padding: 1rem 2rem 0.8rem 2rem;
+  cursor: pointer;
+  border-radius: 1rem 1rem 0 0;
+  transition: background 0.2s, color 0.2s;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: #e0e7ff;
+  color: #333;
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.product-section-header {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #764ba2;
+  margin: 2.5rem 0 1.5rem 0;
+  text-align: left;
+  letter-spacing: 0.5px;
+  border-left: 5px solid #764ba2;
+  padding-left: 1rem;
+  background: #f3f0fa;
+  border-radius: 0 1rem 1rem 0;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.product-card, .product-form-card, .product-delete-card {
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 24px rgba(102,126,234,0.10);
+  border: none;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  padding: 2rem 2rem 1.5rem 2rem;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.product-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+.product-table th, .product-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+.product-table th {
+  background: #e0e7ff;
+  color: #764ba2;
+  font-weight: 600;
+  border-bottom: 2px solid #764ba2;
+}
+.product-table tr {
+  transition: background 0.2s;
+}
+.product-table tr:hover {
+  background: #f3f0fa;
+}
+.product-table td {
+  border-bottom: 1px solid #e0e7ff;
+}
+.product-btn, .product-form-btn, .product-delete-btn {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  margin-right: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.product-btn.create, .product-form-btn {
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+.product-btn.edit {
+  background: #ffe082;
+  color: #764ba2;
+}
+.product-btn.details {
+  background: #b3e5fc;
+  color: #333;
+}
+.product-btn.delete, .product-delete-btn {
+  background: #ff8a80;
+  color: #fff;
+}
+.product-btn.create:hover, .product-form-btn:hover {
+  background: linear-gradient(90deg, #764ba2 0%, #667eea 100%);
+}
+.product-btn.edit:hover {
+  background: #ffd54f;
+}
+.product-btn.details:hover {
+  background: #81d4fa;
+}
+.product-btn.delete:hover, .product-delete-btn:hover {
+  background: #e57373;
+}
+.product-btn.secondary, .product-form-btn.secondary, .product-delete-btn.secondary {
+  background: #e0e7ff;
+  color: #764ba2;
+}
+.product-btn.secondary:hover, .product-form-btn.secondary:hover, .product-delete-btn.secondary:hover {
+  background: #d1d5fa;
+}
+.product-alert {
+  background: #e0e7ff;
+  color: #764ba2;
+  padding: 1rem 1.5rem;
+  border-radius: 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.product-form-label {
+  font-weight: 600;
+  color: #764ba2;
+  margin-bottom: 0.3rem;
+  display: block;
+}
+.product-form-input, .product-form-textarea {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e0e7ff;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  background: #f8fafc;
+  color: #333;
+  transition: border 0.2s;
+}
+.product-form-input:focus, .product-form-textarea:focus {
+  border: 1.5px solid #764ba2;
+  outline: none;
+}
+.product-form-validation {
+  color: #e53935;
+  font-size: 0.98rem;
+  margin-bottom: 0.5rem;
+}
+.product-delete-list dt {
+  font-weight: 600;
+  color: #764ba2;
+  width: 120px;
+  float: left;
+  clear: left;
+  margin-bottom: 0.5rem;
+}
+.product-delete-list dd {
+  margin-left: 140px;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+</style>
+<div class="product-section-header">Product Management</div>
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab(event, 'all-tab')">All Products</button>
+  <button class="tab-btn" onclick="showTab(event, 'create-tab')">Create Product</button>
+  <button class="tab-btn" onclick="showTab(event, 'update-tab')">Update Product</button>
+  <button class="tab-btn" onclick="showTab(event, 'delete-tab')">Delete Product</button>
+</div>
+<div id="all-tab" class="tab-content active">
+  <div class="product-card">
+    @if (!Model.Any())
+    {
+        <div class="product-alert">No products found. Click "Create New Product" to add one.</div>
+    }
+    else
+    {
+        <table class="product-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Category</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.Description</td>
+                    <td>@item.Price</td>
+                    <td>@item.Stock</td>
+                    <td>@item.CategoryName</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+  </div>
+</div>
+<div id="create-tab" class="tab-content">
+  <div class="product-form-card">
+    <form asp-action="Create" method="post">
+        <label class="product-form-label" for="Name">Name</label>
+        <input name="Name" id="Name" class="product-form-input" />
+        <label class="product-form-label" for="Description">Description</label>
+        <input name="Description" id="Description" class="product-form-input" />
+        <label class="product-form-label" for="Price">Price</label>
+        <input name="Price" id="Price" class="product-form-input" />
+        <label class="product-form-label" for="Stock">Stock</label>
+        <input name="Stock" id="Stock" class="product-form-input" />
+        <label class="product-form-label" for="CategoryId">Category</label>
+        <select name="CategoryId" id="CategoryId" class="product-form-input">
+            <option value="">-- Select Category --</option>
+            @if (categories != null)
+            {
+                foreach (var cat in categories)
+                {
+                    <option value="@cat.Value">@cat.Text</option>
+                }
+            }
+        </select>
+        <button type="submit" class="product-form-btn">Create</button>
+    </form>
+  </div>
+</div>
+<div id="update-tab" class="tab-content">
+  <div class="product-form-card">
+    <input type="text" id="editProductNameSearch" class="product-form-input" placeholder="Search product by name..." />
+    <button class="product-form-btn" onclick="searchProductsForEdit()">Search</button>
+    <div id="editProductResults"></div>
+  </div>
+</div>
+<div id="delete-tab" class="tab-content">
+  <div class="product-form-card">
+    <input type="text" id="deleteProductNameSearch" class="product-form-input" placeholder="Search product by name..." />
+    <button class="product-form-btn" onclick="searchProductsForDelete()">Search</button>
+    <div id="deleteProductResults"></div>
+  </div>
+</div>
+<script src="~/js/product-mvc.js"></script>

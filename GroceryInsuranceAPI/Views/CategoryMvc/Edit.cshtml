@@ -1,0 +1,104 @@
+@model GroceryInsuranceAPI.DTOs.CategoryDTO
+@{
+    ViewData["Title"] = "Edit Category";
+}
+<style>
+.category-form-section-header {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #764ba2;
+  margin: 2.5rem 0 1.5rem 0;
+  text-align: left;
+  letter-spacing: 0.5px;
+  border-left: 5px solid #764ba2;
+  padding-left: 1rem;
+  background: #f3f0fa;
+  border-radius: 0 1rem 1rem 0;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.category-form-card {
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 24px rgba(102,126,234,0.10);
+  border: none;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  padding: 2rem 2rem 1.5rem 2rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.category-form-label {
+  font-weight: 600;
+  color: #764ba2;
+  margin-bottom: 0.3rem;
+  display: block;
+}
+.category-form-input, .category-form-textarea {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e0e7ff;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  background: #f8fafc;
+  color: #333;
+  transition: border 0.2s;
+}
+.category-form-input:focus, .category-form-textarea:focus {
+  border: 1.5px solid #764ba2;
+  outline: none;
+}
+.category-form-checkbox {
+  margin-left: 0.5rem;
+  accent-color: #764ba2;
+}
+.category-form-btn {
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-right: 1rem;
+  transition: background 0.2s;
+}
+.category-form-btn:hover {
+  background: linear-gradient(90deg, #764ba2 0%, #667eea 100%);
+}
+.category-form-btn.secondary {
+  background: #e0e7ff;
+  color: #764ba2;
+}
+.category-form-btn.secondary:hover {
+  background: #d1d5fa;
+}
+.category-form-validation {
+  color: #e53935;
+  font-size: 0.98rem;
+  margin-bottom: 0.5rem;
+}
+</style>
+<div class="category-form-section-header">Edit Category</div>
+<div class="category-form-card">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <label asp-for="Name" class="category-form-label"></label>
+        <input asp-for="Name" class="category-form-input" />
+        <span asp-validation-for="Name" class="category-form-validation"></span>
+
+        <label asp-for="Description" class="category-form-label"></label>
+        <input asp-for="Description" class="category-form-input" />
+        <span asp-validation-for="Description" class="category-form-validation"></span>
+
+        <label asp-for="IsActive" class="category-form-label">
+            <input asp-for="IsActive" class="category-form-checkbox" type="checkbox" /> Active
+        </label>
+        <span asp-validation-for="IsActive" class="category-form-validation"></span>
+
+        <button type="submit" class="category-form-btn">Save</button>
+        <a asp-action="Index" class="category-form-btn secondary">Back to List</a>
+    </form>
+</div> 

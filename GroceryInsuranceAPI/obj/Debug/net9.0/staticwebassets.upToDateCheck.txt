@@ -1,0 +1,4 @@
+wwwroot\css\site.css
+wwwroot\js\product-mvc.js
+C:\Users\kunal\Downloads\forCursor\Try1\ApnaProject\CreativeCollab\GroceryInsuranceAPI\wwwroot\css\site.css
+C:\Users\kunal\Downloads\forCursor\Try1\ApnaProject\CreativeCollab\GroceryInsuranceAPI\wwwroot\js\product-mvc.js

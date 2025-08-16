@@ -1,0 +1,401 @@
+@model IEnumerable<GroceryInsuranceAPI.DTOs.OrderDTO>
+@{
+    ViewData["Title"] = "Orders";
+}
+<style>
+.tabs {
+  display: flex;
+  border-bottom: 2px solid #e0e7ff;
+  margin-bottom: 2rem;
+  gap: 0.5rem;
+}
+.tab-btn {
+  background: none;
+  border: none;
+  outline: none;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #764ba2;
+  padding: 1rem 2rem 0.8rem 2rem;
+  cursor: pointer;
+  border-radius: 1rem 1rem 0 0;
+  transition: background 0.2s, color 0.2s;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: #e0e7ff;
+  color: #333;
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.order-section-header, .order-form-section-header, .order-delete-section-header {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #764ba2;
+  margin: 2.5rem 0 1.5rem 0;
+  text-align: left;
+  letter-spacing: 0.5px;
+  border-left: 5px solid #764ba2;
+  padding-left: 1rem;
+  background: #f3f0fa;
+  border-radius: 0 1rem 1rem 0;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.order-card, .order-form-card, .order-delete-card {
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 24px rgba(102,126,234,0.10);
+  border: none;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  padding: 2rem 2rem 1.5rem 2rem;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.order-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+.order-table th, .order-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+.order-table th {
+  background: #e0e7ff;
+  color: #764ba2;
+  font-weight: 600;
+  border-bottom: 2px solid #764ba2;
+}
+.order-table tr {
+  transition: background 0.2s;
+}
+.order-table tr:hover {
+  background: #f3f0fa;
+}
+.order-table td {
+  border-bottom: 1px solid #e0e7ff;
+}
+.order-btn, .order-form-btn, .order-delete-btn {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  margin-right: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.order-btn.create, .order-form-btn {
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+.order-btn.edit {
+  background: #ffe082;
+  color: #764ba2;
+}
+.order-btn.details {
+  background: #b3e5fc;
+  color: #333;
+}
+.order-btn.delete, .order-delete-btn {
+  background: #ff8a80;
+  color: #fff;
+}
+.order-btn.create:hover, .order-form-btn:hover {
+  background: linear-gradient(90deg, #764ba2 0%, #667eea 100%);
+}
+.order-btn.edit:hover {
+  background: #ffd54f;
+}
+.order-btn.details:hover {
+  background: #81d4fa;
+}
+.order-btn.delete:hover, .order-delete-btn:hover {
+  background: #e57373;
+}
+.order-btn.secondary, .order-form-btn.secondary, .order-delete-btn.secondary {
+  background: #e0e7ff;
+  color: #764ba2;
+}
+.order-btn.secondary:hover, .order-form-btn.secondary:hover, .order-delete-btn.secondary:hover {
+  background: #d1d5fa;
+}
+.order-alert {
+  background: #e0e7ff;
+  color: #764ba2;
+  padding: 1rem 1.5rem;
+  border-radius: 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.order-form-label {
+  font-weight: 600;
+  color: #764ba2;
+  margin-bottom: 0.3rem;
+  display: block;
+}
+.order-form-input, .order-form-textarea {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e0e7ff;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  background: #f8fafc;
+  color: #333;
+  transition: border 0.2s;
+}
+.order-form-input:focus, .order-form-textarea:focus {
+  border: 1.5px solid #764ba2;
+  outline: none;
+}
+.order-form-validation {
+  color: #e53935;
+  font-size: 0.98rem;
+  margin-bottom: 0.5rem;
+}
+.order-delete-list dt {
+  font-weight: 600;
+  color: #764ba2;
+  width: 120px;
+  float: left;
+  clear: left;
+  margin-bottom: 0.5rem;
+}
+.order-delete-list dd {
+  margin-left: 140px;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+</style>
+<div class="order-section-header">Order Management</div>
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab(event, 'all-tab')">All Orders</button>
+  <button class="tab-btn" onclick="showTab(event, 'create-tab')">Create Order</button>
+  <button class="tab-btn" onclick="showTab(event, 'update-tab')">Update Order</button>
+  <button class="tab-btn" onclick="showTab(event, 'delete-tab')">Delete Order</button>
+</div>
+<div id="all-tab" class="tab-content active">
+  <div class="order-card">
+    @if (!Model.Any())
+    {
+        <div class="order-alert">No orders found. Click "Create New Order" to add one.</div>
+    }
+    else
+    {
+        <table class="order-table">
+            <thead>
+                <tr>
+                    <th>Order Number</th>
+                    <th>Customer Name</th>
+                    <th>Customer Email</th>
+                    <th>Order Date</th>
+                    <th>Products</th>
+                    <th>Total Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.OrderNumber</td>
+                    <td>@item.CustomerName</td>
+                    <td>@item.CustomerEmail</td>
+                    <td>@item.OrderDate.ToShortDateString()</td>
+                    <td>@item.ProductNames</td>
+                    <td>@item.TotalAmount</td>
+                    <td>@item.Status</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+  </div>
+</div>
+<div id="create-tab" class="tab-content">
+  <div class="order-form-card text-center">
+    <a href="@Url.Action("Create", "OrderMvc")" class="order-form-btn">Go to Create Order Page</a>
+  </div>
+</div>
+<div id="update-tab" class="tab-content">
+  <div class="order-form-card">
+    <input type="text" id="updateOrderNameSearch" class="order-form-input" placeholder="Search order by customer name or product name..." />
+    <button class="order-form-btn" onclick="searchOrdersForUpdate()">Search</button>
+    <div id="updateOrderResults"></div>
+    <form id="updateOrderForm" asp-action="Edit" method="post" style="display:none;">
+      <input type="hidden" id="editId" name="Id" />
+      <label class="order-form-label" for="editCustomerId">Customer ID</label>
+      <input id="editCustomerId" name="CustomerId" class="order-form-input" />
+      <label class="order-form-label" for="editOrderDate">Order Date</label>
+      <input id="editOrderDate" name="OrderDate" class="order-form-input" type="date" />
+      <label class="order-form-label" for="editTotalAmount">Total Amount</label>
+      <input id="editTotalAmount" name="TotalAmount" class="order-form-input" />
+      <label class="order-form-label" for="editStatus">Status</label>
+      <input id="editStatus" name="Status" class="order-form-input" />
+      <button type="submit" class="order-form-btn">Edit</button>
+    </form>
+    <div id="updateResult"></div>
+  </div>
+</div>
+<div id="delete-tab" class="tab-content">
+  <div class="order-delete-card">
+    <input type="text" id="deleteOrderNameSearch" class="order-form-input" placeholder="Search order by customer name or product name..." />
+    <button class="order-delete-btn" onclick="searchOrdersForDelete()">Search</button>
+    <div id="deleteOrderResults"></div>
+    <form id="deleteOrderForm" asp-action="DeleteConfirmed" method="post" style="display:none;">
+      <input type="hidden" id="deleteId" name="Id" />
+      <dl class="order-delete-list">
+        <dt>Customer</dt>
+        <dd id="deleteCustomerName"></dd>
+        <dt>Order Date</dt>
+        <dd id="deleteOrderDate"></dd>
+        <dt>Total Amount</dt>
+        <dd id="deleteTotalAmount"></dd>
+        <dt>Status</dt>
+        <dd id="deleteStatus"></dd>
+      </dl>
+      <button type="submit" class="order-delete-btn">Delete</button>
+    </form>
+    <div id="deleteResult"></div>
+  </div>
+</div>
+<script>
+function showTab(evt, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  evt.target.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+function fetchOrderForUpdate(e) {
+  e.preventDefault();
+  var id = document.getElementById('updateOrderId').value;
+  fetch(`/OrderMvc/GetOrderJson/${id}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.id) {
+        document.getElementById('editId').value = data.id;
+        document.getElementById('editCustomerId').value = data.customerId;
+        document.getElementById('editOrderDate').value = data.orderDate ? data.orderDate.split('T')[0] : '';
+        document.getElementById('editTotalAmount').value = data.totalAmount;
+        document.getElementById('editStatus').value = data.status;
+        document.getElementById('updateOrderForm').style.display = '';
+        document.getElementById('updateResult').innerHTML = '';
+      } else {
+        document.getElementById('updateResult').innerHTML = '<div class="order-alert">Order not found.</div>';
+        document.getElementById('updateOrderForm').style.display = 'none';
+      }
+    });
+}
+function fetchOrderForDelete(e) {
+  e.preventDefault();
+  var id = document.getElementById('deleteOrderId').value;
+  fetch(`/OrderMvc/GetOrderJson/${id}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.id) {
+        document.getElementById('deleteId').value = data.id;
+        document.getElementById('deleteCustomerName').innerText = data.customerName;
+        document.getElementById('deleteOrderDate').innerText = data.orderDate ? data.orderDate.split('T')[0] : '';
+        document.getElementById('deleteTotalAmount').innerText = data.totalAmount;
+        document.getElementById('deleteStatus').innerText = data.status;
+        document.getElementById('deleteOrderForm').style.display = '';
+        document.getElementById('deleteResult').innerHTML = '';
+      } else {
+        document.getElementById('deleteResult').innerHTML = '<div class="order-alert">Order not found.</div>';
+        document.getElementById('deleteOrderForm').style.display = 'none';
+      }
+    });
+}
+function searchOrdersForUpdate() {
+  var name = document.getElementById('updateOrderNameSearch').value;
+  fetch('/api/OrderApi/search?name=' + encodeURIComponent(name))
+    .then(res => res.json())
+    .then(data => {
+      let html = '<table class="table table-bordered"><thead><tr><th>Order Number</th><th>Customer Name</th><th>Order Date</th><th>Products</th><th>Action</th></tr></thead><tbody>';
+      data.forEach(o => {
+        html += `<tr>
+          <td>${o.orderNumber}</td>
+          <td>${o.customerName}</td>
+          <td>${o.orderDate ? o.orderDate.split('T')[0] : ''}</td>
+          <td>${o.productNames}</td>
+          <td><button class='btn btn-warning btn-sm' onclick='selectOrderForUpdate(${o.id})'>Edit</button></td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('updateOrderResults').innerHTML = html;
+    });
+}
+function selectOrderForUpdate(id) {
+  fetch(`/OrderMvc/GetOrderJson/${id}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.id) {
+        // Render inline editable fields in the table row or show a modal
+        // For simplicity, let's use a prompt for each field
+        var customerId = prompt('Edit Customer ID:', data.customerId);
+        var orderDate = prompt('Edit Order Date:', data.orderDate ? data.orderDate.split('T')[0] : '');
+        var totalAmount = prompt('Edit Total Amount:', data.totalAmount);
+        var status = prompt('Edit Status:', data.status);
+        var dto = {
+          Id: data.id,
+          CustomerId: customerId,
+          OrderDate: orderDate,
+          TotalAmount: totalAmount,
+          Status: status
+        };
+        fetch('/OrderMvc/Edit/' + id, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dto)
+        }).then(res => {
+          if (res.redirected) window.location = res.url;
+          else res.text().then(t => alert('Error: ' + t));
+        });
+      } else {
+        document.getElementById('updateResult').innerHTML = '<div class="order-alert">Order not found.</div>';
+      }
+    });
+}
+function searchOrdersForDelete() {
+  var name = document.getElementById('deleteOrderNameSearch').value;
+  fetch('/api/OrderApi/search?name=' + encodeURIComponent(name))
+    .then(res => res.json())
+    .then(data => {
+      let html = '<table class="table table-bordered"><thead><tr><th>Order Number</th><th>Customer Name</th><th>Order Date</th><th>Products</th><th>Action</th></tr></thead><tbody>';
+      data.forEach(o => {
+        html += `<tr>
+          <td>${o.orderNumber}</td>
+          <td>${o.customerName}</td>
+          <td>${o.orderDate ? o.orderDate.split('T')[0] : ''}</td>
+          <td>${o.productNames}</td>
+          <td><button class='btn btn-danger btn-sm' onclick='selectOrderForDelete(${o.id})'>Delete</button></td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('deleteOrderResults').innerHTML = html;
+    });
+}
+function selectOrderForDelete(id) {
+  fetch(`/OrderMvc/GetOrderJson/${id}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.id) {
+        document.getElementById('deleteId').value = data.id;
+        document.getElementById('deleteCustomerName').innerText = data.customerName;
+        document.getElementById('deleteOrderDate').innerText = data.orderDate ? data.orderDate.split('T')[0] : '';
+        document.getElementById('deleteTotalAmount').innerText = data.totalAmount;
+        document.getElementById('deleteStatus').innerText = data.status;
+        document.getElementById('deleteOrderForm').style.display = '';
+        document.getElementById('deleteResult').innerHTML = '';
+      } else {
+        document.getElementById('deleteResult').innerHTML = '<div class="order-alert">Order not found.</div>';
+        document.getElementById('deleteOrderForm').style.display = 'none';
+      }
+    });
+}
+</script>

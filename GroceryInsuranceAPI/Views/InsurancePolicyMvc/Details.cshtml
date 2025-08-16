@@ -1,0 +1,41 @@
+@model GroceryInsuranceAPI.DTOs.InsurancePolicyDTO
+@{
+    ViewData["Title"] = "Insurance Policy Details";
+}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm mt-4">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="fas fa-shield-alt me-2"></i>Insurance Policy Details</h4>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Product</dt>
+                    <dd class="col-sm-8">@Model.ProductName</dd>
+                    <dt class="col-sm-4">Customer</dt>
+                    <dd class="col-sm-8">@Model.CustomerName</dd>
+                    <dt class="col-sm-4">Policy Number</dt>
+                    <dd class="col-sm-8">@Model.PolicyNumber</dd>
+                    <dt class="col-sm-4">Coverage Amount</dt>
+                    <dd class="col-sm-8">@Model.CoverageAmount</dd>
+                    <dt class="col-sm-4">Premium</dt>
+                    <dd class="col-sm-8">@Model.Premium</dd>
+                    <dt class="col-sm-4">Start Date</dt>
+                    <dd class="col-sm-8">@Model.StartDate.ToShortDateString()</dd>
+                    <dt class="col-sm-4">End Date</dt>
+                    <dd class="col-sm-8">@Model.EndDate.ToShortDateString()</dd>
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">@Model.Status</dd>
+                </dl>
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning text-white">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

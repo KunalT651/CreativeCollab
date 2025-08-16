@@ -1,0 +1,246 @@
+@model GroceryInsuranceAPI.DTOs.InsurancePolicyDTO
+@{
+    ViewData["Title"] = "Edit Insurance Policy";
+    var policyTypes = ViewBag.PolicyTypes as List<GroceryInsuranceAPI.Models.PolicyType> ?? new List<GroceryInsuranceAPI.Models.PolicyType>();
+    var coverages = ViewBag.Coverages as List<GroceryInsuranceAPI.Models.Coverage> ?? new List<GroceryInsuranceAPI.Models.Coverage>();
+    var risks = ViewBag.Risks as List<GroceryInsuranceAPI.Models.Risk> ?? new List<GroceryInsuranceAPI.Models.Risk>();
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-4 mb-4">
+                <i class="fas fa-edit"></i> Edit Insurance Policy
+            </h1>
+        </div>
+    </div>
+
+    <form asp-action="Edit" method="post" class="needs-validation" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        
+        <!-- Policy Information Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-shield-alt"></i> Policy Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="PolicyNumber" class="form-label">Policy Number</label>
+                            <input asp-for="PolicyNumber" class="form-control" readonly />
+                            <span asp-validation-for="PolicyNumber" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="Status" class="form-label">Status</label>
+                            <select asp-for="Status" class="form-select" required>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                                <option value="Expired">Expired</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                            <span asp-validation-for="Status" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer and Product Information -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-user"></i> Customer & Product Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label asp-for="CustomerName" class="form-label">Customer Name</label>
+                            <input asp-for="CustomerName" class="form-control" readonly />
+                            <input asp-for="CustomerId" type="hidden" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label asp-for="ProductName" class="form-label">Product Name</label>
+                            <input asp-for="ProductName" class="form-control" readonly />
+                            <input asp-for="ProductId" type="hidden" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label asp-for="OrderNumber" class="form-label">Order Number</label>
+                            <input asp-for="OrderNumber" class="form-control" readonly />
+                            <input asp-for="OrderId" type="hidden" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Policy Configuration Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-cog"></i> Policy Configuration</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label asp-for="PolicyTypeId" class="form-label">Policy Type</label>
+                            <select asp-for="PolicyTypeId" class="form-select" required>
+                                <option value="">-- Select Policy Type --</option>
+                                @foreach (var policyType in policyTypes)
+                                {
+                                    if (policyType.PolicyTypeId == Model.PolicyTypeId)
+                                    {
+                                        <option value="@policyType.PolicyTypeId" data-rate="@policyType.BaseRate" selected>
+                                            @policyType.TypeName - @policyType.Description
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@policyType.PolicyTypeId" data-rate="@policyType.BaseRate">
+                                            @policyType.TypeName - @policyType.Description
+                                        </option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="PolicyTypeId" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label asp-for="CoverageId" class="form-label">Coverage</label>
+                            <select asp-for="CoverageId" class="form-select" required>
+                                <option value="">-- Select Coverage --</option>
+                                @foreach (var coverage in coverages)
+                                {
+                                    if (coverage.CoverageId == Model.CoverageId)
+                                    {
+                                        <option value="@coverage.CoverageId" data-amount="@coverage.CoverageAmount" data-multiplier="@coverage.PremiumMultiplier" selected>
+                                            @coverage.CoverageName - $@coverage.CoverageAmount
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@coverage.CoverageId" data-amount="@coverage.CoverageAmount" data-multiplier="@coverage.PremiumMultiplier">
+                                            @coverage.CoverageName - $@coverage.CoverageAmount
+                                        </option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="CoverageId" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label asp-for="RiskId" class="form-label">Risk Level</label>
+                            <select asp-for="RiskId" class="form-select" required>
+                                <option value="">-- Select Risk Level --</option>
+                                @foreach (var risk in risks)
+                                {
+                                    if (risk.RiskId == Model.RiskId)
+                                    {
+                                        <option value="@risk.RiskId" data-multiplier="@risk.RiskMultiplier" selected>
+                                            @risk.RiskName (@risk.RiskLevel)
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@risk.RiskId" data-multiplier="@risk.RiskMultiplier">
+                                            @risk.RiskName (@risk.RiskLevel)
+                                        </option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="RiskId" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial Information -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-dollar-sign"></i> Financial Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group mb-3">
+                            <label asp-for="CoverageAmount" class="form-label">Coverage Amount</label>
+                            <input asp-for="CoverageAmount" class="form-control" type="number" step="0.01" required />
+                            <span asp-validation-for="CoverageAmount" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group mb-3">
+                            <label asp-for="Premium" class="form-label">Premium</label>
+                            <input asp-for="Premium" class="form-control" type="number" step="0.01" required />
+                            <span asp-validation-for="Premium" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group mb-3">
+                            <label asp-for="StartDate" class="form-label">Start Date</label>
+                            <input asp-for="StartDate" class="form-control" type="date" required />
+                            <span asp-validation-for="StartDate" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group mb-3">
+                            <label asp-for="EndDate" class="form-label">End Date</label>
+                            <input asp-for="EndDate" class="form-control" type="date" required />
+                            <span asp-validation-for="EndDate" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Buttons -->
+        <div class="d-flex justify-content-between">
+            <button type="submit" class="btn btn-warning btn-lg">
+                <i class="fas fa-save"></i> Update Insurance Policy
+            </button>
+            <a asp-action="Index" class="btn btn-secondary btn-lg">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+// Update premium calculation when any selection changes
+document.getElementById('PolicyTypeId').addEventListener('change', updatePremiumCalculation);
+document.getElementById('CoverageId').addEventListener('change', updatePremiumCalculation);
+document.getElementById('RiskId').addEventListener('change', updatePremiumCalculation);
+
+function updatePremiumCalculation() {
+    var policyTypeSelect = document.getElementById('PolicyTypeId');
+    var coverageSelect = document.getElementById('CoverageId');
+    var riskSelect = document.getElementById('RiskId');
+    
+    if (policyTypeSelect.value && coverageSelect.value && riskSelect.value) {
+        var policyTypeOption = policyTypeSelect.options[policyTypeSelect.selectedIndex];
+        var coverageOption = coverageSelect.options[coverageSelect.selectedIndex];
+        var riskOption = riskSelect.options[riskSelect.selectedIndex];
+        
+        var baseRate = parseFloat(policyTypeOption.getAttribute('data-rate'));
+        var coverageAmount = parseFloat(coverageOption.getAttribute('data-amount'));
+        var coverageMultiplier = parseFloat(coverageOption.getAttribute('data-multiplier'));
+        var riskMultiplier = parseFloat(riskOption.getAttribute('data-multiplier'));
+        
+        var basePremium = coverageAmount * baseRate;
+        var calculatedPremium = basePremium * coverageMultiplier * riskMultiplier;
+        
+        // Update the premium field
+        document.getElementById('Premium').value = calculatedPremium.toFixed(2);
+    }
+}
+</script> 

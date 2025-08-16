@@ -1,0 +1,225 @@
+@model GroceryInsuranceAPI.DTOs.OrderDTO
+@{
+    ViewData["Title"] = "Create Order";
+}
+<style>
+.order-form-section-header {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #764ba2;
+  margin: 2.5rem 0 1.5rem 0;
+  text-align: left;
+  letter-spacing: 0.5px;
+  border-left: 5px solid #764ba2;
+  padding-left: 1rem;
+  background: #f3f0fa;
+  border-radius: 0 1rem 1rem 0;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.order-form-card {
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 24px rgba(102,126,234,0.10);
+  border: none;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  padding: 2rem 2rem 1.5rem 2rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.order-form-label {
+  font-weight: 600;
+  color: #764ba2;
+  margin-bottom: 0.3rem;
+  display: block;
+}
+.order-form-input, .order-form-textarea {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e0e7ff;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  background: #f8fafc;
+  color: #333;
+  transition: border 0.2s;
+}
+.order-form-input:focus, .order-form-textarea:focus {
+  border: 1.5px solid #764ba2;
+  outline: none;
+}
+.order-form-btn {
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-right: 1rem;
+  transition: background 0.2s;
+}
+.order-form-btn:hover {
+  background: linear-gradient(90deg, #764ba2 0%, #667eea 100%);
+}
+.order-form-btn.secondary {
+  background: #e0e7ff;
+  color: #764ba2;
+}
+.order-form-btn.secondary:hover {
+  background: #d1d5fa;
+}
+.order-form-validation {
+  color: #e53935;
+  font-size: 0.98rem;
+  margin-bottom: 0.5rem;
+}
+</style>
+<div class="order-form-section-header">Create Order</div>
+<div class="order-form-card">
+    <div>
+        <input type="text" id="customerSearch" class="order-form-input" placeholder="Search customer by name..." />
+        <button type="button" class="order-form-btn" onclick="searchCustomersForOrder()">Search Customer</button>
+        <div id="customerResults"></div>
+    </div>
+    <div>
+        <input type="text" id="productSearch" class="order-form-input" placeholder="Search product by name..." />
+        <button type="button" class="order-form-btn" onclick="searchProductsForOrder()">Search Product</button>
+        <div id="productResults"></div>
+    </div>
+    <form asp-action="Create" method="post" id="orderForm">
+        <input type="hidden" asp-for="CustomerId" id="selectedCustomerId" />
+        <div class="mb-3">
+            <label asp-for="CustomerName" class="order-form-label"></label>
+            <input asp-for="CustomerName" class="order-form-input" id="selectedCustomerName" readonly />
+        </div>
+        <div class="mb-3">
+            <label asp-for="CustomerEmail" class="order-form-label"></label>
+            <input asp-for="CustomerEmail" class="order-form-input" id="selectedCustomerEmail" readonly />
+        </div>
+        <div id="customerWarning" class="order-form-validation" style="display:none;">Please select a customer before submitting the order.</div>
+        <div class="mb-3">
+            <label class="order-form-label">Order Items</label>
+            <table class="table table-bordered" id="orderItemsTable">
+                <thead><tr><th>Product</th><th>Quantity</th><th>Unit Price</th><th>Action</th></tr></thead>
+                <tbody></tbody>
+            </table>
+            <!-- Hidden template for order items to ensure model binding works -->
+            <div id="orderItemsHiddenTemplate" style="display:none">
+                <input type="hidden" name="Items[0].ProductId" value="" />
+                <input type="number" name="Items[0].Quantity" value="" />
+                <input type="number" name="Items[0].UnitPrice" value="" />
+            </div>
+        </div>
+        <label asp-for="OrderDate" class="order-form-label"></label>
+        <input asp-for="OrderDate" class="order-form-input" type="date" />
+        <span asp-validation-for="OrderDate" class="order-form-validation"></span>
+        <label asp-for="TotalAmount" class="order-form-label"></label>
+        <input asp-for="TotalAmount" class="order-form-input" id="orderTotalAmount" readonly />
+        <span asp-validation-for="TotalAmount" class="order-form-validation"></span>
+        <label asp-for="Status" class="order-form-label"></label>
+        <input asp-for="Status" class="order-form-input" />
+        <span asp-validation-for="Status" class="order-form-validation"></span>
+        <button type="submit" class="order-form-btn">Create</button>
+        <a asp-action="Index" class="order-form-btn secondary">Back to List</a>
+    </form>
+</div>
+<script>
+function searchCustomersForOrder() {
+  var name = document.getElementById('customerSearch').value;
+  fetch('/api/CustomerApi/search?name=' + encodeURIComponent(name))
+    .then(res => res.json())
+    .then(data => {
+      let html = '<table class="table table-bordered"><thead><tr><th>Name</th><th>Email</th><th>Action</th></tr></thead><tbody>';
+      data.forEach(c => {
+        html += `<tr>
+          <td>${c.name}</td>
+          <td>${c.email}</td>
+          <td><button type='button' class='btn btn-primary btn-sm' onclick='selectCustomerForOrder(${c.id}, "${c.name}")'>Select</button></td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('customerResults').innerHTML = html;
+    });
+}
+function selectCustomerForOrder(id, name) {
+  document.getElementById('selectedCustomerId').value = id;
+  document.getElementById('selectedCustomerName').value = name;
+  fetch('/api/CustomerApi/search?name=' + encodeURIComponent(name))
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.length > 0) {
+        document.getElementById('selectedCustomerEmail').value = data[0].email;
+      }
+    });
+  document.getElementById('customerResults').innerHTML = '';
+}
+function searchProductsForOrder() {
+  var name = document.getElementById('productSearch').value;
+  fetch('/api/ProductApi/search?name=' + encodeURIComponent(name))
+    .then(res => res.json())
+    .then(data => {
+      let html = '<table class="table table-bordered"><thead><tr><th>Name</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody>';
+      data.forEach(p => {
+        html += `<tr>
+          <td>${p.name}</td>
+          <td>${p.price}</td>
+          <td>${p.stock}</td>
+          <td><button type='button' class='btn btn-success btn-sm' onclick='addProductToOrder(${p.id}, "${p.name}", ${p.price})'>Add</button></td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('productResults').innerHTML = html;
+    });
+}
+function addProductToOrder(id, name, price) {
+  let tbody = document.getElementById('orderItemsTable').querySelector('tbody');
+  let index = tbody.children.length;
+  let row = document.createElement('tr');
+  row.innerHTML = `<td><input type='hidden' name='Items[${index}].ProductId' value='${id}' />
+                   <input type='hidden' name='Items[${index}].ProductName' value='${name}' />
+                   ${name}</td>
+                   <td><input type='number' name='Items[${index}].Quantity' value='1' min='1' class='form-control' onchange='updateOrderTotal(); reindexOrderItems();' /></td>
+                   <td><input type='number' name='Items[${index}].UnitPrice' value='${price}' class='form-control' readonly /></td>
+                   <td><button type='button' class='btn btn-danger btn-sm' onclick='removeOrderItem(this)'>Remove</button></td>`;
+  tbody.appendChild(row);
+  updateOrderTotal();
+  reindexOrderItems();
+}
+function removeOrderItem(btn) {
+  btn.closest('tr').remove();
+  updateOrderTotal();
+  reindexOrderItems();
+}
+function reindexOrderItems() {
+  let tbody = document.getElementById('orderItemsTable').querySelector('tbody');
+  Array.from(tbody.children).forEach((row, i) => {
+    row.querySelector("input[type='hidden']").name = `Items[${i}].ProductId`;
+    row.querySelectorAll("input[type='number']")[0].name = `Items[${i}].Quantity`;
+    row.querySelectorAll("input[type='number']")[1].name = `Items[${i}].UnitPrice`;
+  });
+}
+function updateOrderTotal() {
+  let total = 0;
+  let tbody = document.getElementById('orderItemsTable').querySelector('tbody');
+  Array.from(tbody.children).forEach((row, i) => {
+    let qty = parseInt(row.querySelector(`input[name='Items[${i}].Quantity']`).value) || 0;
+    let price = parseFloat(row.querySelector(`input[name='Items[${i}].UnitPrice']`).value) || 0;
+    total += qty * price;
+  });
+  document.getElementById('orderTotalAmount').value = total.toFixed(2);
+}
+document.getElementById('orderForm').addEventListener('submit', function(e) {
+  var customerId = document.getElementById('selectedCustomerId').value;
+  var customerName = document.getElementById('selectedCustomerName').value;
+  if (!customerId || !customerName) {
+    document.getElementById('customerWarning').style.display = '';
+    e.preventDefault();
+    return false;
+  } else {
+    document.getElementById('customerWarning').style.display = 'none';
+  }
+});
+</script>

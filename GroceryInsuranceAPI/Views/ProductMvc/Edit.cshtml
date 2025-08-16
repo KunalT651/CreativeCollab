@@ -1,0 +1,107 @@
+@model GroceryInsuranceAPI.DTOs.ProductDTO
+@{
+    ViewData["Title"] = "Edit Product";
+}
+<style>
+.product-form-section-header {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #764ba2;
+  margin: 2.5rem 0 1.5rem 0;
+  text-align: left;
+  letter-spacing: 0.5px;
+  border-left: 5px solid #764ba2;
+  padding-left: 1rem;
+  background: #f3f0fa;
+  border-radius: 0 1rem 1rem 0;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.product-form-card {
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 24px rgba(102,126,234,0.10);
+  border: none;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  padding: 2rem 2rem 1.5rem 2rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.product-form-label {
+  font-weight: 600;
+  color: #764ba2;
+  margin-bottom: 0.3rem;
+  display: block;
+}
+.product-form-input, .product-form-textarea {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e0e7ff;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  background: #f8fafc;
+  color: #333;
+  transition: border 0.2s;
+}
+.product-form-input:focus, .product-form-textarea:focus {
+  border: 1.5px solid #764ba2;
+  outline: none;
+}
+.product-form-btn {
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-right: 1rem;
+  transition: background 0.2s;
+}
+.product-form-btn:hover {
+  background: linear-gradient(90deg, #764ba2 0%, #667eea 100%);
+}
+.product-form-btn.secondary {
+  background: #e0e7ff;
+  color: #764ba2;
+}
+.product-form-btn.secondary:hover {
+  background: #d1d5fa;
+}
+.product-form-validation {
+  color: #e53935;
+  font-size: 0.98rem;
+  margin-bottom: 0.5rem;
+}
+</style>
+<div class="product-form-section-header">Edit Product</div>
+<div class="product-form-card">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+        <label asp-for="Name" class="product-form-label"></label>
+        <input asp-for="Name" class="product-form-input" />
+        <span asp-validation-for="Name" class="product-form-validation"></span>
+
+        <label asp-for="Description" class="product-form-label"></label>
+        <input asp-for="Description" class="product-form-input" />
+        <span asp-validation-for="Description" class="product-form-validation"></span>
+
+        <label asp-for="Price" class="product-form-label"></label>
+        <input asp-for="Price" class="product-form-input" />
+        <span asp-validation-for="Price" class="product-form-validation"></span>
+
+        <label asp-for="Stock" class="product-form-label"></label>
+        <input asp-for="Stock" class="product-form-input" />
+        <span asp-validation-for="Stock" class="product-form-validation"></span>
+
+        <label asp-for="CategoryId" class="product-form-label"></label>
+        <input asp-for="CategoryId" class="product-form-input" />
+        <span asp-validation-for="CategoryId" class="product-form-validation"></span>
+
+        <button type="submit" class="product-form-btn">Save</button>
+        <a asp-action="Index" class="product-form-btn secondary">Back to List</a>
+    </form>
+</div> 

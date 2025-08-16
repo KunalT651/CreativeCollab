@@ -1,0 +1,273 @@
+@model GroceryInsuranceAPI.ViewModels.InsuranceDashboardViewModel
+@{
+    ViewData["Title"] = "Insurance Management";
+}
+<style>
+.tabs {
+  display: flex;
+  border-bottom: 2px solid #e0e7ff;
+  margin-bottom: 2rem;
+  gap: 0.5rem;
+}
+.tab-btn {
+  background: none;
+  border: none;
+  outline: none;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #764ba2;
+  padding: 1rem 2rem 0.8rem 2rem;
+  cursor: pointer;
+  border-radius: 1rem 1rem 0 0;
+  transition: background 0.2s, color 0.2s;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: #e0e7ff;
+  color: #333;
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.insurance-section-header {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #764ba2;
+  margin: 2.5rem 0 1.5rem 0;
+  text-align: left;
+  letter-spacing: 0.5px;
+  border-left: 5px solid #764ba2;
+  padding-left: 1rem;
+  background: #f3f0fa;
+  border-radius: 0 1rem 1rem 0;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.insurance-card {
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 24px rgba(102,126,234,0.10);
+  border: none;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  padding: 2rem 2rem 1.5rem 2rem;
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.insurance-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+.insurance-table th, .insurance-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+.insurance-table th {
+  background: #e0e7ff;
+  color: #764ba2;
+  font-weight: 600;
+  border-bottom: 2px solid #764ba2;
+}
+.insurance-table tr {
+  transition: background 0.2s;
+}
+.insurance-table tr:hover {
+  background: #f3f0fa;
+}
+.insurance-table td {
+  border-bottom: 1px solid #e0e7ff;
+}
+</style>
+<div class="insurance-section-header">Insurance Management Dashboard</div>
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab(event, 'policies-tab')">Policies</button>
+  <button class="tab-btn" onclick="showTab(event, 'claims-tab')">Claims</button>
+  <button class="tab-btn" onclick="showTab(event, 'reimbursements-tab')">Reimbursements</button>
+</div>
+<!-- Policies Section -->
+<div id="policies-tab" class="tab-content active">
+  <div class="insurance-card">
+    <h4>Policies</h4>
+    <div class="mb-3">
+      <input type="text" id="customerSearch" class="form-control" placeholder="Search customer by name..." />
+      <button class="btn btn-primary mt-2" onclick="searchCustomers()">Search</button>
+    </div>
+    <div id="customerResults"></div>
+    <div id="policyCreateForm"></div>
+    <table class="insurance-table mt-4">
+      <thead>
+        <tr>
+          <th>Policy Number</th>
+          <th>Product</th>
+          <th>Customer</th>
+          <th>Coverage Amount</th>
+          <th>Premium</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+      @foreach (var p in Model.Policies ?? Enumerable.Empty<GroceryInsuranceAPI.DTOs.InsurancePolicyDTO>())
+      {
+        <tr>
+          <td>@p.PolicyNumber</td>
+          <td>@p.ProductName</td>
+          <td>@p.CustomerName</td>
+          <td>@p.CoverageAmount</td>
+          <td>@p.Premium</td>
+          <td>@p.Status</td>
+        </tr>
+      }
+      </tbody>
+    </table>
+  </div>
+</div>
+<!-- Claims Section -->
+<div id="claims-tab" class="tab-content">
+  <div class="insurance-card">
+    <h4>Claims</h4>
+    <div class="mb-3">
+      <input type="text" id="policySearch" class="form-control" placeholder="Search policy by number..." />
+      <button class="btn btn-primary mt-2" onclick="searchPolicies()">Search</button>
+    </div>
+    <div id="policyResults"></div>
+    <div id="claimCreateForm"></div>
+    <table class="insurance-table mt-4">
+      <thead>
+        <tr>
+          <th>Policy</th>
+          <th>Claim Date</th>
+          <th>Description</th>
+          <th>Amount</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+      @foreach (var c in Model.Claims ?? Enumerable.Empty<GroceryInsuranceAPI.DTOs.ClaimDTO>())
+      {
+        <tr>
+          <td>@c.PolicyName</td>
+          <td>@c.ClaimDate.ToShortDateString()</td>
+          <td>@c.Description</td>
+          <td>@c.Amount</td>
+          <td>@c.Status</td>
+        </tr>
+      }
+      </tbody>
+    </table>
+  </div>
+</div>
+<!-- Reimbursements Section (Read-only for now) -->
+<div id="reimbursements-tab" class="tab-content">
+  <div class="insurance-card">
+    <h4>Reimbursements</h4>
+    <table class="insurance-table">
+      <thead>
+        <tr>
+          <th>Policy Number</th>
+          <th>Reimbursement Date</th>
+          <th>Amount</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+      @foreach (var r in Model.Reimbursements ?? Enumerable.Empty<GroceryInsuranceAPI.DTOs.ReimbursementDTO>())
+      {
+        <tr>
+          <td>@r.PolicyNumber</td>
+          <td>@r.ReimbursementDate.ToShortDateString()</td>
+          <td>@r.Amount</td>
+          <td>@r.Status</td>
+        </tr>
+      }
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+function showTab(evt, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  evt.target.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+function searchCustomers() {
+  var name = document.getElementById('customerSearch').value;
+  fetch('/api/CustomerApi/search?name=' + encodeURIComponent(name))
+    .then(res => res.json())
+    .then(data => {
+      let html = '<table class="table table-bordered"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Action</th></tr></thead><tbody>';
+      data.forEach(c => {
+        html += `<tr><td>${c.name}</td><td>${c.email}</td><td>${c.phone}</td><td><button class='btn btn-success btn-sm' onclick='showPolicyCreateForm(${c.id}, "${c.name}")'>Select</button></td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('customerResults').innerHTML = html;
+    });
+}
+function showPolicyCreateForm(customerId, customerName) {
+  let html = `<div class='card card-body mt-3'><h5>Create Policy for <b>${customerName}</b></h5>
+    <form id='policyCreateFormInner' onsubmit='submitPolicyCreate(event, ${customerId})'>
+      <input type='hidden' name='CustomerId' value='${customerId}' />
+      <div class='mb-2'><label>ProductId</label><input name='ProductId' class='form-control' required /></div>
+      <div class='mb-2'><label>Policy Number</label><input name='PolicyNumber' class='form-control' required /></div>
+      <div class='mb-2'><label>Coverage Amount</label><input name='CoverageAmount' class='form-control' required /></div>
+      <div class='mb-2'><label>Premium</label><input name='Premium' class='form-control' required /></div>
+      <div class='mb-2'><label>Start Date</label><input name='StartDate' class='form-control' type='date' required /></div>
+      <div class='mb-2'><label>End Date</label><input name='EndDate' class='form-control' type='date' required /></div>
+      <div class='mb-2'><label>Status</label><input name='Status' class='form-control' required /></div>
+      <button type='submit' class='btn btn-primary'>Create Policy</button>
+    </form></div>`;
+  document.getElementById('policyCreateForm').innerHTML = html;
+}
+function submitPolicyCreate(e, customerId) {
+  e.preventDefault();
+  var form = document.getElementById('policyCreateFormInner');
+  var formData = new FormData(form);
+  formData.set('CustomerId', customerId);
+  fetch('/InsurancePolicyMvc/Create', {
+    method: 'POST',
+    body: new URLSearchParams(formData)
+  }).then(res => {
+    if (res.redirected) window.location = res.url;
+    else res.text().then(t => alert('Error: ' + t));
+  });
+}
+function searchPolicies() {
+  var number = document.getElementById('policySearch').value;
+  fetch('/api/InsurancePolicyApi/search?policyNumber=' + encodeURIComponent(number))
+    .then(res => res.json())
+    .then(data => {
+      let html = '<table class="table table-bordered"><thead><tr><th>Policy Number</th><th>Customer</th><th>Action</th></tr></thead><tbody>';
+      data.forEach(p => {
+        html += `<tr><td>${p.policyNumber}</td><td>${p.customerName}</td><td><button class='btn btn-success btn-sm' onclick='showClaimCreateForm(${p.id}, "${p.policyNumber}")'>Select</button></td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('policyResults').innerHTML = html;
+    });
+}
+function showClaimCreateForm(policyId, policyNumber) {
+  let html = `<div class='card card-body mt-3'><h5>Create Claim for Policy <b>${policyNumber}</b></h5>
+    <form id='claimCreateFormInner' onsubmit='submitClaimCreate(event, ${policyId})'>
+      <input type='hidden' name='PolicyId' value='${policyId}' />
+      <div class='mb-2'><label>Description</label><input name='Description' class='form-control' required /></div>
+      <div class='mb-2'><label>Amount</label><input name='Amount' class='form-control' required /></div>
+      <div class='mb-2'><label>Status</label><input name='Status' class='form-control' required /></div>
+      <div class='mb-2'><label>Claim Date</label><input name='ClaimDate' class='form-control' type='date' required /></div>
+      <div class='mb-2'><label>Resolution Date</label><input name='ResolutionDate' class='form-control' type='date' /></div>
+      <div class='mb-2'><label>CustomerId</label><input name='CustomerId' class='form-control' required /></div>
+      <button type='submit' class='btn btn-primary'>Create Claim</button>
+    </form></div>`;
+  document.getElementById('claimCreateForm').innerHTML = html;
+}
+function submitClaimCreate(e, policyId) {
+  e.preventDefault();
+  var form = document.getElementById('claimCreateFormInner');
+  var formData = new FormData(form);
+  formData.set('PolicyId', policyId);
+  fetch('/Claim/Create', {
+    method: 'POST',
+    body: new URLSearchParams(formData)
+  }).then(res => {
+    if (res.redirected) window.location = res.url;
+    else res.text().then(t => alert('Error: ' + t));
+  });
+}
+</script>

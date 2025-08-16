@@ -1,0 +1,340 @@
+@{
+    ViewData["Title"] = "Insurance Management Dashboard";
+    var dashboardData = ViewBag.DashboardData;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-4 text-center mb-5">
+                <i class="fas fa-shield-alt"></i> Insurance Management System
+            </h1>
+        </div>
+    </div>
+
+    <!-- Dashboard Statistics -->
+    <div class="row mb-5">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@dashboardData.TotalPolicies</h4>
+                            <p class="card-text">Total Policies</p>
+                        </div>
+                        <div>
+                            <i class="fas fa-file-contract fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@dashboardData.ActiveClaims</h4>
+                            <p class="card-text">Active Claims</p>
+                        </div>
+                        <div>
+                            <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>@dashboardData.PendingReimbursements</h4>
+                            <p class="card-text">Pending Reimbursements</p>
+                        </div>
+                        <div>
+                            <i class="fas fa-money-check-alt fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>$@dashboardData.TotalCoverageAmount.ToString("N0")</h4>
+                            <p class="card-text">Total Coverage</p>
+                        </div>
+                        <div>
+                            <i class="fas fa-dollar-sign fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Entity Management Cards -->
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 shadow hover-card">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3><i class="fas fa-shield-alt"></i> Insurance Policies</h3>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <p class="card-text flex-grow-1">
+                        Manage insurance policies, create new policies from customer orders, 
+                        track coverage amounts, premiums, and policy status. Link policies to 
+                        specific customer orders and products.
+                    </p>
+                    <div class="text-center">
+                        <a href="@Url.Action("Index", "InsurancePolicyMvc")" class="btn btn-primary btn-lg">
+                            <i class="fas fa-eye"></i> View Policies
+                        </a>
+                        <a href="@Url.Action("Create", "InsurancePolicyMvc")" class="btn btn-success btn-lg ml-2">
+                            <i class="fas fa-plus"></i> Create Policy
+                        </a>
+                    </div>
+                </div>
+                <div class="card-footer text-muted text-center">
+                    <small>Total Policies: @dashboardData.TotalPolicies</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 shadow hover-card">
+                <div class="card-header bg-warning text-white text-center">
+                    <h3><i class="fas fa-exclamation-circle"></i> Claims Management</h3>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <p class="card-text flex-grow-1">
+                        Process insurance claims, track claim status, manage claim amounts, 
+                        and handle claim resolutions. View all claims linked to insurance policies 
+                        and customer accounts.
+                    </p>
+                    <div class="text-center">
+                        <a href="@Url.Action("Index", "Claim")" class="btn btn-warning btn-lg">
+                            <i class="fas fa-eye"></i> View Claims
+                        </a>
+                        <a href="@Url.Action("Create", "Claim")" class="btn btn-success btn-lg ml-2">
+                            <i class="fas fa-plus"></i> Create Claim
+                        </a>
+                    </div>
+                </div>
+                <div class="card-footer text-muted text-center">
+                    <small>Active Claims: @dashboardData.ActiveClaims</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 shadow hover-card">
+                <div class="card-header bg-info text-white text-center">
+                    <h3><i class="fas fa-money-check"></i> Reimbursements</h3>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <p class="card-text flex-grow-1">
+                        Handle reimbursement processing, track payment status, manage 
+                        reimbursement amounts, and process approved claims. Monitor 
+                        pending and completed reimbursements.
+                    </p>
+                    <div class="text-center">
+                        <a href="@Url.Action("Index", "Reimbursement")" class="btn btn-info btn-lg">
+                            <i class="fas fa-eye"></i> View Reimbursements
+                        </a>
+                        <a href="@Url.Action("Create", "Reimbursement")" class="btn btn-success btn-lg ml-2">
+                            <i class="fas fa-plus"></i> Process Reimbursement
+                        </a>
+                    </div>
+                </div>
+                <div class="card-footer text-muted text-center">
+                    <small>Pending Reimbursements: @dashboardData.PendingReimbursements</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-bolt"></i> Quick Actions</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-3">
+                            <button class="btn btn-outline-primary btn-lg" onclick="openCustomerSearch()">
+                                <i class="fas fa-search"></i> Search Customer Orders
+                            </button>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <a href="@Url.Action("Index", "CustomerMvc")" class="btn btn-outline-info btn-lg">
+                                <i class="fas fa-users"></i> Manage Customers
+                            </a>
+                        </div>
+                        <div class="col-md-4 text-center mb-3">
+                            <a href="@Url.Action("Index", "OrderMvc")" class="btn btn-outline-success btn-lg">
+                                <i class="fas fa-shopping-cart"></i> View Orders
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Customer Search Modal -->
+<div class="modal fade" id="customerSearchModal" tabindex="-1" aria-labelledby="customerSearchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="customerSearchModalLabel">Search Customer Orders</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label for="customerSearch" class="form-label">Search Customer by Name or Email</label>
+                        <input type="text" class="form-control" id="customerSearch" placeholder="Type customer name or email...">
+                        <div id="customerResults" class="mt-3"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Customer Orders</label>
+                        <div id="orderResults"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-card {
+    transition: transform 0.2s;
+}
+
+.hover-card:hover {
+    transform: translateY(-5px);
+}
+
+.customer-item {
+    cursor: pointer;
+    padding: 10px;
+    border: 1px solid #ddd;
+    margin: 5px 0;
+    border-radius: 5px;
+}
+
+.customer-item:hover {
+    background-color: #f8f9fa;
+}
+
+.order-item {
+    cursor: pointer;
+    padding: 10px;
+    border: 1px solid #ddd;
+    margin: 5px 0;
+    border-radius: 5px;
+}
+
+.order-item:hover {
+    background-color: #e3f2fd;
+}
+
+.order-item.selected {
+    background-color: #bbdefb;
+    border-color: #2196f3;
+}
+</style>
+
+<script>
+function openCustomerSearch() {
+    const modal = new bootstrap.Modal(document.getElementById('customerSearchModal'));
+    modal.show();
+}
+
+$(document).ready(function() {
+    let searchTimeout;
+
+    // Customer search functionality
+    $('#customerSearch').on('input', function() {
+        const searchTerm = $(this).val();
+        
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(function() {
+            if (searchTerm.length >= 2) {
+                searchCustomers(searchTerm);
+            } else {
+                $('#customerResults').html('');
+                $('#orderResults').html('');
+            }
+        }, 300);
+    });
+});
+
+function searchCustomers(searchTerm) {
+    $.get('/Insurance/SearchCustomers', { searchTerm: searchTerm }, function(customers) {
+        let html = '';
+        customers.forEach(customer => {
+            html += `
+                <div class="customer-item" onclick="loadCustomerOrders(${customer.customerId})">
+                    <strong>${customer.name}</strong><br>
+                    <small class="text-muted">${customer.email}</small>
+                </div>
+            `;
+        });
+        
+        if (html === '') {
+            html = '<p class="text-muted">No customers found</p>';
+        }
+        
+        $('#customerResults').html(html);
+    });
+}
+
+function loadCustomerOrders(customerId) {
+    $.get('/Insurance/GetCustomerOrders', { customerId: customerId }, function(orders) {
+        let html = '';
+        orders.forEach(order => {
+            html += `
+                <div class="order-item" onclick="selectOrder(${order.orderId})">
+                    <strong>Order #${order.orderNumber}</strong><br>
+                    <small>Date: ${new Date(order.orderDate).toLocaleDateString()}</small><br>
+                    <small>Total: $${order.totalAmount}</small><br>
+                    <small>Products: ${order.productNames}</small>
+                    <div class="mt-2">
+                        <button class="btn btn-sm btn-primary" onclick="createPolicyFromOrder(${order.orderId}, '${order.customerName}', '${order.productNames}', '${order.productIds}')">
+                            Create Policy
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+        
+        if (html === '') {
+            html = '<p class="text-muted">No orders found for this customer</p>';
+        }
+        
+        $('#orderResults').html(html);
+    });
+}
+
+function selectOrder(orderId) {
+    $('.order-item').removeClass('selected');
+    event.currentTarget.classList.add('selected');
+}
+
+function createPolicyFromOrder(orderId, customerName, productNames, productIds) {
+    // Navigate to create policy page with pre-filled data
+    const url = `/InsurancePolicyMvc/Create?orderId=${orderId}&customerName=${encodeURIComponent(customerName)}&productNames=${encodeURIComponent(productNames)}&productIds=${encodeURIComponent(productIds)}`;
+    window.location.href = url;
+}
+</script>
+
+<!-- FontAwesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">

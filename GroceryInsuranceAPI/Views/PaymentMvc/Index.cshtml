@@ -1,0 +1,322 @@
+@model IEnumerable<GroceryInsuranceAPI.DTOs.PaymentDTO>
+@{
+    ViewData["Title"] = "Payments";
+}
+<style>
+.tabs {
+  display: flex;
+  border-bottom: 2px solid #e0e7ff;
+  margin-bottom: 2rem;
+  gap: 0.5rem;
+}
+.tab-btn {
+  background: none;
+  border: none;
+  outline: none;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #764ba2;
+  padding: 1rem 2rem 0.8rem 2rem;
+  cursor: pointer;
+  border-radius: 1rem 1rem 0 0;
+  transition: background 0.2s, color 0.2s;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: #e0e7ff;
+  color: #333;
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.payment-section-header, .payment-form-section-header, .payment-delete-section-header {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #764ba2;
+  margin: 2.5rem 0 1.5rem 0;
+  text-align: left;
+  letter-spacing: 0.5px;
+  border-left: 5px solid #764ba2;
+  padding-left: 1rem;
+  background: #f3f0fa;
+  border-radius: 0 1rem 1rem 0;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.payment-card, .payment-form-card, .payment-delete-card {
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 24px rgba(102,126,234,0.10);
+  border: none;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  padding: 2rem 2rem 1.5rem 2rem;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.payment-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+.payment-table th, .payment-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+.payment-table th {
+  background: #e0e7ff;
+  color: #764ba2;
+  font-weight: 600;
+  border-bottom: 2px solid #764ba2;
+}
+.payment-table tr {
+  transition: background 0.2s;
+}
+.payment-table tr:hover {
+  background: #f3f0fa;
+}
+.payment-table td {
+  border-bottom: 1px solid #e0e7ff;
+}
+.payment-btn, .payment-form-btn, .payment-delete-btn {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  margin-right: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.payment-btn.create, .payment-form-btn {
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+.payment-btn.edit {
+  background: #ffe082;
+  color: #764ba2;
+}
+.payment-btn.details {
+  background: #b3e5fc;
+  color: #333;
+}
+.payment-btn.delete, .payment-delete-btn {
+  background: #ff8a80;
+  color: #fff;
+}
+.payment-btn.create:hover, .payment-form-btn:hover {
+  background: linear-gradient(90deg, #764ba2 0%, #667eea 100%);
+}
+.payment-btn.edit:hover {
+  background: #ffd54f;
+}
+.payment-btn.details:hover {
+  background: #81d4fa;
+}
+.payment-btn.delete:hover, .payment-delete-btn:hover {
+  background: #e57373;
+}
+.payment-btn.secondary, .payment-form-btn.secondary, .payment-delete-btn.secondary {
+  background: #e0e7ff;
+  color: #764ba2;
+}
+.payment-btn.secondary:hover, .payment-form-btn.secondary:hover, .payment-delete-btn.secondary:hover {
+  background: #d1d5fa;
+}
+payment-alert {
+  background: #e0e7ff;
+  color: #764ba2;
+  padding: 1rem 1.5rem;
+  border-radius: 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.payment-form-label {
+  font-weight: 600;
+  color: #764ba2;
+  margin-bottom: 0.3rem;
+  display: block;
+}
+.payment-form-input, .payment-form-textarea {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e0e7ff;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  background: #f8fafc;
+  color: #333;
+  transition: border 0.2s;
+}
+.payment-form-input:focus, .payment-form-textarea:focus {
+  border: 1.5px solid #764ba2;
+  outline: none;
+}
+.payment-form-validation {
+  color: #e53935;
+  font-size: 0.98rem;
+  margin-bottom: 0.5rem;
+}
+.payment-delete-list dt {
+  font-weight: 600;
+  color: #764ba2;
+  width: 120px;
+  float: left;
+  clear: left;
+  margin-bottom: 0.5rem;
+}
+.payment-delete-list dd {
+  margin-left: 140px;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+</style>
+<div class="payment-section-header">Payment Management</div>
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab(event, 'all-tab')">All Payments</button>
+  <button class="tab-btn" onclick="showTab(event, 'create-tab')">Create Payment</button>
+  <button class="tab-btn" onclick="showTab(event, 'update-tab')">Update Payment</button>
+  <button class="tab-btn" onclick="showTab(event, 'delete-tab')">Delete Payment</button>
+</div>
+<div id="all-tab" class="tab-content active">
+  <div class="payment-card">
+    @if (!Model.Any())
+    {
+        <div class="payment-alert">No payments found. Click "Create New Payment" to add one.</div>
+    }
+    else
+    {
+        <table class="payment-table">
+            <thead>
+                <tr>
+                    <th>Amount</th>
+                    <th>Payment Date</th>
+                    <th>Payment Method</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Amount</td>
+                    <td>@item.PaymentDate.ToShortDateString()</td>
+                    <td>@item.PaymentMethod</td>
+                    <td>@item.Status</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+  </div>
+</div>
+<div id="create-tab" class="tab-content">
+  <div class="payment-form-card">
+    <form asp-action="Create" method="post">
+        <label class="payment-form-label" for="Amount">Amount</label>
+        <input name="Amount" id="Amount" class="payment-form-input" />
+        <label class="payment-form-label" for="PaymentDate">Payment Date</label>
+        <input name="PaymentDate" id="PaymentDate" class="payment-form-input" type="date" />
+        <label class="payment-form-label" for="PaymentMethod">Payment Method</label>
+        <input name="PaymentMethod" id="PaymentMethod" class="payment-form-input" />
+        <label class="payment-form-label" for="Status">Status</label>
+        <input name="Status" id="Status" class="payment-form-input" />
+        <button type="submit" class="payment-form-btn">Create</button>
+    </form>
+  </div>
+</div>
+<div id="update-tab" class="tab-content">
+  <div class="payment-form-card">
+    <form id="fetchPaymentForm" onsubmit="fetchPaymentForUpdate(event)">
+      <label class="payment-form-label">Enter Payment ID to Update</label>
+      <input type="number" id="updatePaymentId" class="payment-form-input" required />
+      <button type="submit" class="payment-form-btn">Fetch Payment</button>
+    </form>
+    <form id="updatePaymentForm" asp-action="Edit" method="post" style="display:none;">
+      <input type="hidden" id="editId" name="Id" />
+      <label class="payment-form-label" for="editAmount">Amount</label>
+      <input id="editAmount" name="Amount" class="payment-form-input" />
+      <label class="payment-form-label" for="editPaymentDate">Payment Date</label>
+      <input id="editPaymentDate" name="PaymentDate" class="payment-form-input" type="date" />
+      <label class="payment-form-label" for="editPaymentMethod">Payment Method</label>
+      <input id="editPaymentMethod" name="PaymentMethod" class="payment-form-input" />
+      <label class="payment-form-label" for="editStatus">Status</label>
+      <input id="editStatus" name="Status" class="payment-form-input" />
+      <button type="submit" class="payment-form-btn">Edit</button>
+    </form>
+    <div id="updateResult"></div>
+  </div>
+</div>
+<div id="delete-tab" class="tab-content">
+  <div class="payment-delete-card">
+    <form id="fetchPaymentFormDelete" onsubmit="fetchPaymentForDelete(event)">
+      <label class="payment-form-label">Enter Payment ID to Delete</label>
+      <input type="number" id="deletePaymentId" class="payment-form-input" required />
+      <button type="submit" class="payment-delete-btn">Fetch Payment</button>
+    </form>
+    <form id="deletePaymentForm" asp-action="DeleteConfirmed" method="post" style="display:none;">
+      <input type="hidden" id="deleteId" name="Id" />
+      <dl class="payment-delete-list">
+        <dt>Amount</dt>
+        <dd id="deleteAmount"></dd>
+        <dt>Payment Date</dt>
+        <dd id="deletePaymentDate"></dd>
+        <dt>Payment Method</dt>
+        <dd id="deletePaymentMethod"></dd>
+        <dt>Status</dt>
+        <dd id="deleteStatus"></dd>
+      </dl>
+      <button type="submit" class="payment-delete-btn">Delete</button>
+    </form>
+    <div id="deleteResult"></div>
+  </div>
+</div>
+<script>
+function showTab(evt, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  evt.target.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+function fetchPaymentForUpdate(e) {
+  e.preventDefault();
+  var id = document.getElementById('updatePaymentId').value;
+  fetch(`/PaymentMvc/GetPaymentJson/${id}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.id) {
+        document.getElementById('editId').value = data.id;
+        document.getElementById('editAmount').value = data.amount;
+        document.getElementById('editPaymentDate').value = data.paymentDate ? data.paymentDate.split('T')[0] : '';
+        document.getElementById('editPaymentMethod').value = data.paymentMethod;
+        document.getElementById('editStatus').value = data.status;
+        document.getElementById('updatePaymentForm').style.display = '';
+        document.getElementById('updateResult').innerHTML = '';
+      } else {
+        document.getElementById('updateResult').innerHTML = '<div class="payment-alert">Payment not found.</div>';
+        document.getElementById('updatePaymentForm').style.display = 'none';
+      }
+    });
+}
+function fetchPaymentForDelete(e) {
+  e.preventDefault();
+  var id = document.getElementById('deletePaymentId').value;
+  fetch(`/PaymentMvc/GetPaymentJson/${id}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.id) {
+        document.getElementById('deleteId').value = data.id;
+        document.getElementById('deleteAmount').innerText = data.amount;
+        document.getElementById('deletePaymentDate').innerText = data.paymentDate ? data.paymentDate.split('T')[0] : '';
+        document.getElementById('deletePaymentMethod').innerText = data.paymentMethod;
+        document.getElementById('deleteStatus').innerText = data.status;
+        document.getElementById('deletePaymentForm').style.display = '';
+        document.getElementById('deleteResult').innerHTML = '';
+      } else {
+        document.getElementById('deleteResult').innerHTML = '<div class="payment-alert">Payment not found.</div>';
+        document.getElementById('deletePaymentForm').style.display = 'none';
+      }
+    });
+}
+</script>

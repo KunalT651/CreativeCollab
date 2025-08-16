@@ -1,0 +1,362 @@
+@model IEnumerable<GroceryInsuranceAPI.DTOs.CustomerDTO>
+@{
+    ViewData["Title"] = "Customers";
+}
+<style>
+.tabs {
+  display: flex;
+  border-bottom: 2px solid #e0e7ff;
+  margin-bottom: 2rem;
+  gap: 0.5rem;
+}
+.tab-btn {
+  background: none;
+  border: none;
+  outline: none;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #764ba2;
+  padding: 1rem 2rem 0.8rem 2rem;
+  cursor: pointer;
+  border-radius: 1rem 1rem 0 0;
+  transition: background 0.2s, color 0.2s;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: #e0e7ff;
+  color: #333;
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.customer-section-header, .customer-form-section-header, .customer-delete-section-header {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #764ba2;
+  margin: 2.5rem 0 1.5rem 0;
+  text-align: left;
+  letter-spacing: 0.5px;
+  border-left: 5px solid #764ba2;
+  padding-left: 1rem;
+  background: #f3f0fa;
+  border-radius: 0 1rem 1rem 0;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.customer-card, .customer-form-card, .customer-delete-card {
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 24px rgba(102,126,234,0.10);
+  border: none;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  padding: 2rem 2rem 1.5rem 2rem;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.customer-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+.customer-table th, .customer-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+.customer-table th {
+  background: #e0e7ff;
+  color: #764ba2;
+  font-weight: 600;
+  border-bottom: 2px solid #764ba2;
+}
+.customer-table tr {
+  transition: background 0.2s;
+}
+.customer-table tr:hover {
+  background: #f3f0fa;
+}
+.customer-table td {
+  border-bottom: 1px solid #e0e7ff;
+}
+.customer-btn, .customer-form-btn, .customer-delete-btn {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  margin-right: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.customer-btn.create, .customer-form-btn {
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+.customer-btn.edit {
+  background: #ffe082;
+  color: #764ba2;
+}
+.customer-btn.details {
+  background: #b3e5fc;
+  color: #333;
+}
+.customer-btn.delete, .customer-delete-btn {
+  background: #ff8a80;
+  color: #fff;
+}
+.customer-btn.create:hover, .customer-form-btn:hover {
+  background: linear-gradient(90deg, #764ba2 0%, #667eea 100%);
+}
+.customer-btn.edit:hover {
+  background: #ffd54f;
+}
+.customer-btn.details:hover {
+  background: #81d4fa;
+}
+.customer-btn.delete:hover, .customer-delete-btn:hover {
+  background: #e57373;
+}
+.customer-btn.secondary, .customer-form-btn.secondary, .customer-delete-btn.secondary {
+  background: #e0e7ff;
+  color: #764ba2;
+}
+.customer-btn.secondary:hover, .customer-form-btn.secondary:hover, .customer-delete-btn.secondary:hover {
+  background: #d1d5fa;
+}
+.customer-alert {
+  background: #e0e7ff;
+  color: #764ba2;
+  padding: 1rem 1.5rem;
+  border-radius: 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.customer-form-label {
+  font-weight: 600;
+  color: #764ba2;
+  margin-bottom: 0.3rem;
+  display: block;
+}
+.customer-form-input, .customer-form-textarea {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e0e7ff;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  background: #f8fafc;
+  color: #333;
+  transition: border 0.2s;
+}
+.customer-form-input:focus, .customer-form-textarea:focus {
+  border: 1.5px solid #764ba2;
+  outline: none;
+}
+.customer-form-validation {
+  color: #e53935;
+  font-size: 0.98rem;
+  margin-bottom: 0.5rem;
+}
+.customer-delete-list dt {
+  font-weight: 600;
+  color: #764ba2;
+  width: 120px;
+  float: left;
+  clear: left;
+  margin-bottom: 0.5rem;
+}
+.customer-delete-list dd {
+  margin-left: 140px;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+</style>
+<div class="customer-section-header">Customer Management</div>
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab(event, 'all-tab')">All Customers</button>
+  <button class="tab-btn" onclick="showTab(event, 'create-tab')">Create Customer</button>
+  <button class="tab-btn" onclick="showTab(event, 'update-tab')">Update Customer</button>
+  <button class="tab-btn" onclick="showTab(event, 'delete-tab')">Delete Customer</button>
+</div>
+<div id="all-tab" class="tab-content active">
+  <div class="customer-card">
+    @if (!Model.Any())
+    {
+        <div class="customer-alert">No customers found. Click "Create New Customer" to add one.</div>
+    }
+    else
+    {
+        <table class="customer-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Date of Birth</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.Email</td>
+                    <td>@item.Phone</td>
+                    <td>@item.Address</td>
+                    <td>@item.DateOfBirth.ToShortDateString()</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+  </div>
+</div>
+<div id="create-tab" class="tab-content">
+  <div class="customer-form-card">
+    <form asp-action="Create" method="post">
+        <label class="customer-form-label" for="Name">Name</label>
+        <input name="Name" id="Name" class="customer-form-input" />
+        <label class="customer-form-label" for="Email">Email</label>
+        <input name="Email" id="Email" class="customer-form-input" />
+        <label class="customer-form-label" for="Phone">Phone</label>
+        <input name="Phone" id="Phone" class="customer-form-input" />
+        <label class="customer-form-label" for="Address">Address</label>
+        <input name="Address" id="Address" class="customer-form-input" />
+        <label class="customer-form-label" for="DateOfBirth">Date of Birth</label>
+        <input name="DateOfBirth" id="DateOfBirth" class="customer-form-input" type="date" />
+        <button type="submit" class="customer-form-btn">Create</button>
+    </form>
+  </div>
+</div>
+<div id="update-tab" class="tab-content">
+  <div class="customer-form-card">
+    <input type="text" id="editCustomerNameSearch" class="customer-form-input" placeholder="Search customer by name..." />
+    <button class="customer-form-btn" onclick="searchCustomersForEdit()">Search</button>
+    <div id="editCustomerResults"></div>
+  </div>
+</div>
+<div id="delete-tab" class="tab-content">
+  <div class="customer-delete-card">
+    <input type="text" id="deleteCustomerNameSearch" class="customer-form-input" placeholder="Search customer by name..." />
+    <button class="customer-delete-btn" onclick="searchCustomersForDelete()">Search</button>
+    <div id="deleteCustomerResults"></div>
+  </div>
+</div>
+<script>
+function showTab(evt, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  evt.target.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+function fetchCustomerForUpdate(e) {
+  e.preventDefault();
+  var id = document.getElementById('updateCustomerId').value;
+  fetch(`/CustomerMvc/GetCustomerJson/${id}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.id) {
+        document.getElementById('editId').value = data.id;
+        document.getElementById('editName').value = data.name;
+        document.getElementById('editEmail').value = data.email;
+        document.getElementById('editPhone').value = data.phone;
+        document.getElementById('editAddress').value = data.address;
+        document.getElementById('editDateOfBirth').value = data.dateOfBirth ? data.dateOfBirth.split('T')[0] : '';
+        document.getElementById('updateCustomerForm').style.display = '';
+        document.getElementById('updateResult').innerHTML = '';
+      } else {
+        document.getElementById('updateResult').innerHTML = '<div class="customer-alert">Customer not found.</div>';
+        document.getElementById('updateCustomerForm').style.display = 'none';
+      }
+    });
+}
+function fetchCustomerForDelete(e) {
+  e.preventDefault();
+  var id = document.getElementById('deleteCustomerId').value;
+  fetch(`/CustomerMvc/GetCustomerJson/${id}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.id) {
+        document.getElementById('deleteId').value = data.id;
+        document.getElementById('deleteName').innerText = data.name;
+        document.getElementById('deleteEmail').innerText = data.email;
+        document.getElementById('deletePhone').innerText = data.phone;
+        document.getElementById('deleteAddress').innerText = data.address;
+        document.getElementById('deleteDateOfBirth').innerText = data.dateOfBirth ? data.dateOfBirth.split('T')[0] : '';
+        document.getElementById('deleteCustomerForm').style.display = '';
+        document.getElementById('deleteResult').innerHTML = '';
+      } else {
+        document.getElementById('deleteResult').innerHTML = '<div class="customer-alert">Customer not found.</div>';
+        document.getElementById('deleteCustomerForm').style.display = 'none';
+      }
+    });
+}
+function searchCustomersForEdit() {
+  var name = document.getElementById('editCustomerNameSearch').value;
+  fetch('/api/CustomerApi/search?name=' + encodeURIComponent(name))
+    .then(res => res.json())
+    .then(data => {
+      let html = '<table class="table table-bordered"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Date Of Birth</th><th>Action</th></tr></thead><tbody>';
+      data.forEach(c => {
+        html += `<tr>
+          <td><input value='${c.name}' id='editName${c.id}' class='form-control' /></td>
+          <td><input value='${c.email}' id='editEmail${c.id}' class='form-control' /></td>
+          <td><input value='${c.phone}' id='editPhone${c.id}' class='form-control' /></td>
+          <td><input value='${c.address}' id='editAddress${c.id}' class='form-control' /></td>
+          <td><input value='${c.dateOfBirth ? c.dateOfBirth.substring(0,10) : ''}' id='editDob${c.id}' class='form-control' type='date' /></td>
+          <td><button class='btn btn-warning btn-sm' onclick='editCustomer(${c.id})'>Edit</button></td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('editCustomerResults').innerHTML = html;
+    });
+}
+function editCustomer(id) {
+  var dto = {
+    Id: id,
+    Name: document.getElementById('editName'+id).value,
+    Email: document.getElementById('editEmail'+id).value,
+    Phone: document.getElementById('editPhone'+id).value,
+    Address: document.getElementById('editAddress'+id).value,
+    DateOfBirth: document.getElementById('editDob'+id).value
+  };
+  fetch('/CustomerMvc/Edit/'+id, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dto)
+  }).then(res => {
+    if (res.redirected) window.location = res.url;
+    else res.text().then(t => alert('Error: ' + t));
+  });
+}
+function searchCustomersForDelete() {
+  var name = document.getElementById('deleteCustomerNameSearch').value;
+  fetch('/api/CustomerApi/search?name=' + encodeURIComponent(name))
+    .then(res => res.json())
+    .then(data => {
+      let html = '<table class="table table-bordered"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Address</th><th>Date Of Birth</th><th>Action</th></tr></thead><tbody>';
+      data.forEach(c => {
+        html += `<tr>
+          <td>${c.name}</td>
+          <td>${c.email}</td>
+          <td>${c.phone}</td>
+          <td>${c.address}</td>
+          <td>${c.dateOfBirth ? c.dateOfBirth.substring(0,10) : ''}</td>
+          <td><button class='btn btn-danger btn-sm' onclick='deleteCustomer(${c.id})'>Delete</button></td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('deleteCustomerResults').innerHTML = html;
+    });
+}
+function deleteCustomer(id) {
+  fetch('/CustomerMvc/Delete/' + id, {
+    method: 'POST'
+  }).then(res => {
+    if (res.redirected) window.location = res.url;
+    else res.text().then(t => alert('Error: ' + t));
+  });
+}
+</script>

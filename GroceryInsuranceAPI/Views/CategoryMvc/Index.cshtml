@@ -1,0 +1,314 @@
+@model IEnumerable<GroceryInsuranceAPI.DTOs.CategoryDTO>
+@{
+    ViewData["Title"] = "Categories";
+}
+<style>hu8
+.tabs {
+  display: flex;
+  border-bottom: 2px solid #e0e7ff;
+  margin-bottom: 2rem;
+  gap: 0.5rem;
+}
+.tab-btn {
+  background: none;
+  border: none;
+  outline: none;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #764ba2;
+  padding: 1rem 2rem 0.8rem 2rem;
+  cursor: pointer;
+  border-radius: 1rem 1rem 0 0;
+  transition: background 0.2s, color 0.2s;
+}
+.tab-btn.active, .tab-btn:hover {
+  background: #e0e7ff;
+  color: #333;
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+/* Reuse previous styles for cards, tables, forms, etc. */
+.category-section-header, .category-form-section-header, .category-delete-section-header {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #764ba2;
+  margin: 2.5rem 0 1.5rem 0;
+  text-align: left;
+  letter-spacing: 0.5px;
+  border-left: 5px solid #764ba2;
+  padding-left: 1rem;
+  background: #f3f0fa;
+  border-radius: 0 1rem 1rem 0;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.category-card, .category-form-card, .category-delete-card {
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 24px rgba(102,126,234,0.10);
+  border: none;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  padding: 2rem 2rem 1.5rem 2rem;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.category-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+.category-table th, .category-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+.category-table th {
+  background: #e0e7ff;
+  color: #764ba2;
+  font-weight: 600;
+  border-bottom: 2px solid #764ba2;
+}
+.category-table tr {
+  transition: background 0.2s;
+}
+.category-table tr:hover {
+  background: #f3f0fa;
+}
+.category-table td {
+  border-bottom: 1px solid #e0e7ff;
+}
+.category-btn, .category-form-btn, .category-delete-btn {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  margin-right: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.category-btn.create, .category-form-btn {
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+.category-btn.edit {
+  background: #ffe082;
+  color: #764ba2;
+}
+.category-btn.details {
+  background: #b3e5fc;
+  color: #333;
+}
+.category-btn.delete, .category-delete-btn {
+  background: #ff8a80;
+  color: #fff;
+}
+.category-btn.create:hover, .category-form-btn:hover {
+  background: linear-gradient(90deg, #764ba2 0%, #667eea 100%);
+}
+.category-btn.edit:hover {
+  background: #ffd54f;
+}
+.category-btn.details:hover {
+  background: #81d4fa;
+}
+.category-btn.delete:hover, .category-delete-btn:hover {
+  background: #e57373;
+}
+.category-btn.secondary, .category-form-btn.secondary, .category-delete-btn.secondary {
+  background: #e0e7ff;
+  color: #764ba2;
+}
+.category-btn.secondary:hover, .category-form-btn.secondary:hover, .category-delete-btn.secondary:hover {
+  background: #d1d5fa;
+}
+.category-alert {
+  background: #e0e7ff;
+  color: #764ba2;
+  padding: 1rem 1.5rem;
+  border-radius: 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.category-form-label {
+  font-weight: 600;
+  color: #764ba2;
+  margin-bottom: 0.3rem;
+  display: block;
+}
+.category-form-input, .category-form-textarea {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #e0e7ff;
+  margin-bottom: 1rem;
+  font-size: 1rem;
+  background: #f8fafc;
+  color: #333;
+  transition: border 0.2s;
+}
+.category-form-input:focus, .category-form-textarea:focus {
+  border: 1.5px solid #764ba2;
+  outline: none;
+}
+.category-form-checkbox {
+  margin-left: 0.5rem;
+  accent-color: #764ba2;
+}
+.category-form-validation {
+  color: #e53935;
+  font-size: 0.98rem;
+  margin-bottom: 0.5rem;
+}
+.category-delete-list dt {
+  font-weight: 600;
+  color: #764ba2;
+  width: 120px;
+  float: left;
+  clear: left;
+  margin-bottom: 0.5rem;
+}
+.category-delete-list dd {
+  margin-left: 140px;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+</style>
+<div class="category-section-header">Category Management</div>
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab(event, 'all-tab')">All Categories</button>
+  <button class="tab-btn" onclick="showTab(event, 'create-tab')">Create Category</button>
+  <button class="tab-btn" onclick="showTab(event, 'update-tab')">Update Category</button>
+  <button class="tab-btn" onclick="showTab(event, 'delete-tab')">Delete Category</button>
+</div>
+<div id="all-tab" class="tab-content active">
+  <div class="category-card">
+    @if (!Model.Any())
+    {
+        <div class="category-alert">No categories found. Click "Create New Category" to add one.</div>
+    }
+    else
+    {
+        <table class="category-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Is Active</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@item.Description</td>
+                    <td>@(item.IsActive ? "Yes" : "No")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+  </div>
+</div>
+<div id="create-tab" class="tab-content">
+  <div class="category-form-card">
+    <form asp-action="Create" method="post">
+        <label class="category-form-label" for="Name">Name</label>
+        <input name="Name" id="Name" class="category-form-input" />
+        <label class="category-form-label" for="Description">Description</label>
+        <input name="Description" id="Description" class="category-form-input" />
+        <label class="category-form-label" for="IsActive">
+            <input name="IsActive" id="IsActive" type="checkbox" class="category-form-checkbox" /> Active
+        </label>
+        <button type="submit" class="category-form-btn">Create</button>
+    </form>
+  </div>
+</div>
+<div id="update-tab" class="tab-content">
+  <div class="category-form-card">
+    <input type="text" id="editCategoryNameSearch" class="category-form-input" placeholder="Search category by name..." />
+    <button class="category-form-btn" onclick="searchCategoriesForEdit()">Search</button>
+    <div id="editCategoryResults"></div>
+  </div>
+</div>
+<div id="delete-tab" class="tab-content">
+  <div class="category-delete-card">
+    <input type="text" id="deleteCategoryNameSearch" class="category-form-input" placeholder="Search category by name..." />
+    <button class="category-delete-btn" onclick="searchCategoriesForDelete()">Search</button>
+    <div id="deleteCategoryResults"></div>
+  </div>
+</div>
+<script>
+function showTab(evt, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  evt.target.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+// AJAX fetch for update
+function searchCategoriesForEdit() {
+  var name = document.getElementById('editCategoryNameSearch').value;
+  fetch('/api/CategoryApi/search?name=' + encodeURIComponent(name))
+    .then(res => res.json())
+    .then(data => {
+      let html = '<table class="table table-bordered"><thead><tr><th>Name</th><th>Description</th><th>Is Active</th><th>Action</th></tr></thead><tbody>';
+      data.forEach(c => {
+        html += `<tr>
+          <td><input value='${c.name}' id='editName${c.id}' class='form-control' /></td>
+          <td><input value='${c.description}' id='editDesc${c.id}' class='form-control' /></td>
+          <td><input type='checkbox' ${c.isActive ? 'checked' : ''} id='editActive${c.id}' /></td>
+          <td><button class='btn btn-warning btn-sm' onclick='editCategory(${c.id})'>Edit</button></td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('editCategoryResults').innerHTML = html;
+    });
+}
+function editCategory(id) {
+  var dto = {
+    Id: id,
+    Name: document.getElementById('editName'+id).value,
+    Description: document.getElementById('editDesc'+id).value,
+    IsActive: document.getElementById('editActive'+id).checked
+  };
+  fetch('/CategoryMvc/Edit/'+id, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dto)
+  }).then(res => {
+    if (res.redirected) window.location = res.url;
+    else res.text().then(t => alert('Error: ' + t));
+  });
+}
+// AJAX fetch for delete
+function searchCategoriesForDelete() {
+  var name = document.getElementById('deleteCategoryNameSearch').value;
+  fetch('/api/CategoryApi/search?name=' + encodeURIComponent(name))
+    .then(res => res.json())
+    .then(data => {
+      let html = '<table class="table table-bordered"><thead><tr><th>Name</th><th>Description</th><th>Is Active</th><th>Action</th></tr></thead><tbody>';
+      data.forEach(c => {
+        html += `<tr>
+          <td>${c.name}</td>
+          <td>${c.description}</td>
+          <td>${c.isActive ? 'Yes' : 'No'}</td>
+          <td><button class='btn btn-danger btn-sm' onclick='deleteCategory(${c.id})'>Delete</button></td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('deleteCategoryResults').innerHTML = html;
+    });
+}
+function deleteCategory(id) {
+  fetch('/CategoryMvc/Delete/' + id, {
+    method: 'POST'
+  }).then(res => {
+    if (res.redirected) window.location = res.url;
+    else res.text().then(t => alert('Error: ' + t));
+  });
+}
+</script>

@@ -1,0 +1,86 @@
+@model GroceryInsuranceAPI.DTOs.OrderDTO
+@{
+    ViewData["Title"] = "Order Details";
+}
+<style>
+.order-details-section-header {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #764ba2;
+  margin: 2.5rem 0 1.5rem 0;
+  text-align: left;
+  letter-spacing: 0.5px;
+  border-left: 5px solid #764ba2;
+  padding-left: 1rem;
+  background: #f3f0fa;
+  border-radius: 0 1rem 1rem 0;
+  box-shadow: 0 2px 8px rgba(102,126,234,0.04);
+}
+.order-details-card {
+  background: #fff;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 24px rgba(102,126,234,0.10);
+  border: none;
+  margin-bottom: 2rem;
+  overflow: hidden;
+  padding: 2rem 2rem 1.5rem 2rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.order-details-list {
+  margin-bottom: 2rem;
+}
+.order-details-list dt {
+  font-weight: 600;
+  color: #764ba2;
+  width: 120px;
+  float: left;
+  clear: left;
+  margin-bottom: 0.5rem;
+}
+.order-details-list dd {
+  margin-left: 140px;
+  margin-bottom: 0.5rem;
+  color: #333;
+}
+.order-details-btn {
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-right: 1rem;
+  text-decoration: none;
+  transition: background 0.2s;
+  display: inline-block;
+}
+.order-details-btn:hover {
+  background: linear-gradient(90deg, #764ba2 0%, #667eea 100%);
+}
+.order-details-btn.secondary {
+  background: #e0e7ff;
+  color: #764ba2;
+}
+.order-details-btn.secondary:hover {
+  background: #d1d5fa;
+}
+</style>
+<div class="order-details-section-header">Order Details</div>
+<div class="order-details-card">
+    <dl class="order-details-list">
+        <dt>Customer</dt>
+        <dd>@Model.CustomerName</dd>
+        <dt>Order Date</dt>
+        <dd>@Model.OrderDate.ToShortDateString()</dd>
+        <dt>Total Amount</dt>
+        <dd>@Model.TotalAmount</dd>
+        <dt>Status</dt>
+        <dd>@Model.Status</dd>
+    </dl>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="order-details-btn">Edit</a>
+    <a asp-action="Index" class="order-details-btn secondary">Back to List</a>
+</div> 

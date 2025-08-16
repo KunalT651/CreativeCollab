@@ -1,0 +1,242 @@
+@model GroceryInsuranceAPI.ViewModels.PolicyCreationViewModel
+@{
+    ViewData["Title"] = "Create Insurance Policy";
+    var policyTypes = ViewBag.PolicyTypes as List<GroceryInsuranceAPI.Models.PolicyType> ?? new List<GroceryInsuranceAPI.Models.PolicyType>();
+    var coverages = ViewBag.Coverages as List<GroceryInsuranceAPI.Models.Coverage> ?? new List<GroceryInsuranceAPI.Models.Coverage>();
+    var risks = ViewBag.Risks as List<GroceryInsuranceAPI.Models.Risk> ?? new List<GroceryInsuranceAPI.Models.Risk>();
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="display-4 mb-4">
+                <i class="fas fa-shield-alt"></i> Create Insurance Policy
+            </h1>
+            
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+        </div>
+    </div>
+
+    <form asp-action="Create" class="needs-validation" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        
+        <!-- Order Information Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-shopping-cart"></i> Order Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label asp-for="OrderNumber" class="form-label">Order Number</label>
+                            <input asp-for="OrderNumber" class="form-control" readonly />
+                            <input asp-for="OrderId" type="hidden" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label asp-for="CustomerName" class="form-label">Customer Name</label>
+                            <input asp-for="CustomerName" class="form-control" readonly />
+                            <input asp-for="CustomerId" type="hidden" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Available Products</label>
+                            <div class="border rounded p-2 bg-light">
+                                <small class="text-muted">@Model.ProductNames</small>
+                            </div>
+                            <input asp-for="ProductNames" type="hidden" />
+                            <input asp-for="ProductIds" type="hidden" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Selection Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-box"></i> Product Selection</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="ProductId" class="form-label">Select Product</label>
+                            <select asp-for="ProductId" class="form-select" required>
+                                <option value="">-- Select Product --</option>
+                                @if (!string.IsNullOrEmpty(Model.ProductIds))
+                                {
+                                    var productIds = Model.ProductIds.Split(',');
+                                    var productNames = Model.ProductNames.Split(',');
+                                    for (int i = 0; i < productIds.Length; i++)
+                                    {
+                                        <option value="@productIds[i].Trim()">@productNames[i].Trim()</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="ProductId" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="ProductName" class="form-label">Product Name</label>
+                            <input asp-for="ProductName" class="form-control" readonly />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Policy Configuration Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-cog"></i> Policy Configuration</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label asp-for="PolicyTypeId" class="form-label">Policy Type</label>
+                            <select asp-for="PolicyTypeId" class="form-select" required>
+                                <option value="">-- Select Policy Type --</option>
+                                @foreach (var policyType in policyTypes)
+                                {
+                                    <option value="@policyType.PolicyTypeId" data-rate="@policyType.BaseRate">
+                                        @policyType.TypeName - @policyType.Description
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="PolicyTypeId" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label asp-for="CoverageId" class="form-label">Coverage</label>
+                            <select asp-for="CoverageId" class="form-select" required>
+                                <option value="">-- Select Coverage --</option>
+                                @foreach (var coverage in coverages)
+                                {
+                                    <option value="@coverage.CoverageId" data-amount="@coverage.CoverageAmount" data-multiplier="@coverage.PremiumMultiplier">
+                                        @coverage.CoverageName - $@coverage.CoverageAmount
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="CoverageId" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label asp-for="RiskId" class="form-label">Risk Level</label>
+                            <select asp-for="RiskId" class="form-select" required>
+                                <option value="">-- Select Risk Level --</option>
+                                @foreach (var risk in risks)
+                                {
+                                    <option value="@risk.RiskId" data-multiplier="@risk.RiskMultiplier">
+                                        @risk.RiskName (@risk.RiskLevel)
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="RiskId" class="text-danger"></span>
+                        </div>
+                    </div>
+                        </div>
+                    </div>
+                </div>
+                
+        <!-- Premium Calculation Preview -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-calculator"></i> Premium Calculation</h5>
+            </div>
+                            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Coverage Amount</label>
+                            <input type="text" id="coverageAmountPreview" class="form-control" readonly />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Base Rate</label>
+                            <input type="text" id="baseRatePreview" class="form-control" readonly />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Multipliers</label>
+                            <input type="text" id="multipliersPreview" class="form-control" readonly />
+                                </div>
+                            </div>
+                    <div class="col-md-3">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Calculated Premium</label>
+                            <input type="text" id="calculatedPremium" class="form-control" readonly />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Buttons -->
+        <div class="d-flex justify-content-between">
+            <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-save"></i> Create Insurance Policy
+                </button>
+                <a asp-action="Index" class="btn btn-secondary btn-lg">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+        </div>
+    </form>
+</div>
+
+<script>
+// Update product name when product is selected
+document.getElementById('ProductId').addEventListener('change', function() {
+    var selectedOption = this.options[this.selectedIndex];
+    document.getElementById('ProductName').value = selectedOption.text;
+    updatePremiumCalculation();
+});
+
+// Update premium calculation when any selection changes
+document.getElementById('PolicyTypeId').addEventListener('change', updatePremiumCalculation);
+document.getElementById('CoverageId').addEventListener('change', updatePremiumCalculation);
+document.getElementById('RiskId').addEventListener('change', updatePremiumCalculation);
+
+function updatePremiumCalculation() {
+    var policyTypeSelect = document.getElementById('PolicyTypeId');
+    var coverageSelect = document.getElementById('CoverageId');
+    var riskSelect = document.getElementById('RiskId');
+    
+    if (policyTypeSelect.value && coverageSelect.value && riskSelect.value) {
+        var policyTypeOption = policyTypeSelect.options[policyTypeSelect.selectedIndex];
+        var coverageOption = coverageSelect.options[coverageSelect.selectedIndex];
+        var riskOption = riskSelect.options[riskSelect.selectedIndex];
+        
+        var baseRate = parseFloat(policyTypeOption.getAttribute('data-rate'));
+        var coverageAmount = parseFloat(coverageOption.getAttribute('data-amount'));
+        var coverageMultiplier = parseFloat(coverageOption.getAttribute('data-multiplier'));
+        var riskMultiplier = parseFloat(riskOption.getAttribute('data-multiplier'));
+        
+        var basePremium = coverageAmount * baseRate;
+        var calculatedPremium = basePremium * coverageMultiplier * riskMultiplier;
+        
+        document.getElementById('coverageAmountPreview').value = '$' + coverageAmount.toFixed(2);
+        document.getElementById('baseRatePreview').value = (baseRate * 100).toFixed(1) + '%';
+        document.getElementById('multipliersPreview').value = (coverageMultiplier * riskMultiplier).toFixed(2);
+        document.getElementById('calculatedPremium').value = '$' + calculatedPremium.toFixed(2);
+    }
+}
+</script>
+
+<!-- FontAwesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
